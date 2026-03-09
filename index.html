@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YEN IA - Planeación Escolar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #479f76;
+            --bg-body: #f4f7f6;
+            --bg-sidebar: #2c3e50;
+            --user-bubble: #e3effd;
+            --yen-bubble: #ffffff;
+            --text-main: #34495e;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            color: var(--text-main);
+        }
+
+        /* BARRA LATERAL */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            color: white;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sidebar h1 {
+            font-size: 24px;
+            margin: 0;
+            text-align: center;
+            color: #58d68d;
+        }
+
+        .sidebar p {
+            font-size: 14px;
+            opacity: 0.8;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-action {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .btn-action:hover {
+            background: #58d68d;
+            color: #1b2631;
+        }
+
+        /* CONTENEDOR DE CHAT */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        #chat-window {
+            flex: 1;
+            background: #ffffff;
+            border-radius: 25px;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid #e0e6e3;
+        }
+
+        /* BURBUJAS DE MENSAJE */
+        .msg {
+            max-width: 80%;
+            padding: 15px 22px;
+            border-radius: 20px;
+            line-height: 1.6;
+            font-size: 16px;
+            position: relative;
+            white-space: pre-wrap;
+        }
+
+        .yen-msg {
+            background-color: var(--yen-bubble);
+            align-self: flex-start;
+            border: 1px solid #edf2f0;
+            box-shadow: 2px 5px 15px rgba(0,0,0,0.02);
+            color: #2c3e50;
+        }
+
+        .user-msg {
+            background-color: var(--user-bubble);
+            align-self: flex-end;
+            color: #284b77;
+            border-bottom-right-radius: 5px;
+        }
+
+        /* ÁREA DE ENTRADA */
+        .input-group {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+            background: white;
+            padding: 10px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        input {
+            flex: 1;
+            border: none;
+            padding: 15px 20px;
+            font-size: 16px;
+            outline: none;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .send-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 30px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .send-btn:hover { background-color: #3d8b66; }
+
+        /* SCROLLBAR */
+        #chat-window::-webkit-scrollbar { width: 6px; }
+        #chat-window::-webkit-scrollbar-thumb { background: #d5dbd9; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h1>🌟 YEN IA</h1>
+        <p>Asistente Educativo Inteligente</p>
+        <button class="btn-action" onclick="downloadChat()">📥 Descargar Planeación</button>
+        <button class="btn-action" onclick="location.reload()">🔄 Nueva Sesión</button>
+        <div style="margin-top: auto; font-size: 11px; text-align: center; opacity: 0.6;">
+            Gemini 1.5 Flash Engine<br>Conexión vía Python Backend
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div id="chat-window">
+            <div class="msg yen-msg">¡Hola Maestro/a! Soy YEN. Mi interfaz ahora está conectada a mi cerebro en Python. ¿Qué planeación haremos hoy?</div>
+        </div>
+        
+        <div class="input-group">
+            <input type="text" id="user-input" placeholder="Escribe aquí tu consulta para la planeación..." autocomplete="off">
+            <button class="send-btn" id="send-btn">ENVIAR ✨</button>
+        </div>
+    </main>
+
+    <script>
+        const chatWindow = document.getElementById('chat-window');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        async function fetchYen() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            // 1. Mostrar mensaje del usuario en la pantalla
+            addMessage(message, 'user-msg');
+            userInput.value = '';
+
+            try {
+                // 2. Llamar a tu servidor local de Python (Flask)
+                const response = await fetch('http://127.0.0.1:5000/preguntar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ mensaje: message })
+                });
+
+                const data = await response.json();
+
+                if (data.respuesta) {
+                    // 3. Mostrar la respuesta de la IA
+                    addMessage(data.respuesta, 'yen-msg');
+                } else if (data.error) {
+                    addMessage("⚠️ Error del servidor: " + data.error, 'yen-msg');
+                }
+
+            } catch (error) {
+                console.error("Error de conexión:", error);
+                addMessage("⚠️ No se pudo conectar con Python. Asegúrate de que el script 'servidor.py' esté ejecutándose.", 'yen-msg');
+            }
+        }
+
+        function addMessage(text, type) {
+            const div = document.createElement('div');
+            div.className = `msg ${type}`;
+            div.textContent = text;
+            chatWindow.appendChild(div);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        function downloadChat() {
+            let chatText = "";
+            document.querySelectorAll('.msg').forEach(m => {
+                chatText += (m.classList.contains('user-msg') ? "MAESTRO: " : "YEN: ") + m.textContent + "\n\n";
+            });
+            const blob = new Blob([chatText], { type: "text/plain" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "planeacion_yen.txt";
+            a.click();
+        }
+
+        sendBtn.addEventListener('click', fetchYen);
+        userInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') fetchYen(); });
+    </script>
+</body>
+</html>
